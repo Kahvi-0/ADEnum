@@ -55,14 +55,14 @@ DomainParsed=$(echo "$Domain" | awk -F. '{for(i=1;i<=NF;i++) printf "DC=%s%s", $
 
 if [[ $Kerberos -ne 1 ]]; then
      echo "Not Using Kerberos Authentication"
-     Command=(ldapsearch -LLL -x -H $LDAPv://$DC:$LDAPport -D $domain\\$USER -w $PASS -b "$DomainParsed" -E pr=1000/noprompt)
+     Command=(ldapsearch -LLL -x -H $LDAPv://$DC:$LDAPport -D $Domain\\$USER -w $PASS -b "$DomainParsed" -E pr=1000/noprompt)
      SMBClient=(smbclient //$DC/SYSVOL -U "$USER%$PASS")
 else
 #Review
      echo "Using Kerberos Authentication"
      sudo apt install libsasl2-modules-gssapi-mit
      wget https://raw.githubusercontent.com/fortra/impacket/refs/heads/master/examples/getTGT.py
-     python3 ./getTGT.py -dc-ip $DC $domain/$USER:$PASS
+     python3 ./getTGT.py -dc-ip $DC $Domain/$USER:$PASS
      export KRB5CCNAME=$USER.ccache
      Command=(ldapsearch -LLL -Y GSSAPI -H $LDAPv://$DC:$LDAPport -b "$DomainParsed" -E pr=1000/noprompt)
      echo ${Command[@]}
